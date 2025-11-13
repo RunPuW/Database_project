@@ -1,0 +1,6 @@
+/angle_emb/ckpts/
+/doctor_offline/bert-base-chinese/
+/doctor_offline/ner_model/model/
+/doctor_offline/structured/
+/doctor_offline/review_model/
+/doctor_offline/unstructured/

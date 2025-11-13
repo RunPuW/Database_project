@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能医疗问答系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 900px;
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .query-section {
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        #queryInput {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        #queryInput:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .quick-queries {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .quick-query-btn {
+            padding: 8px 16px;
+            background: #f5f5f5;
+            border: 1px solid #e0e0e0;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .quick-query-btn:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .results-section {
+            display: none;
+        }
+
+        .entities-box {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .entity-group {
+            margin-bottom: 15px;
+        }
+
+        .entity-label {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .entity-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .entity-tag {
+            padding: 5px 12px;
+            background: white;
+            border-radius: 15px;
+            font-size: 14px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .entity-tag.disease {
+            background: #ffe8e8;
+            border-color: #ffb3b3;
+            color: #d63031;
+        }
+
+        .entity-tag.symptom {
+            background: #e8f4ff;
+            border-color: #b3d9ff;
+            color: #0984e3;
+        }
+
+        .result-box {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .result-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .result-badge {
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .badge-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .result-content {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .result-item {
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .result-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .item-main {
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .item-meta {
+            font-size: 14px;
+            color: #888;
+        }
+
+        .section-scores {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .score-item {
+            text-align: center;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .score-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .score-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-online {
+            background: #28a745;
+            animation: pulse 2s infinite;
+        }
+
+        .status-offline {
+            background: #dc3545;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏥 智能医疗问答系统</h1>
+            <p>基于AI的医疗知识检索与问答服务</p>
+        </div>
+
+        <div class="status-bar">
+            <div>
+                <span class="status-indicator status-online" id="statusIndicator"></span>
+                <span id="statusText">系统就绪</span>
+            </div>
+            <div id="timestamp"></div>
+        </div>
+
+        <div class="query-section">
+            <div class="input-group">
+                <input
+                    type="text"
+                    id="queryInput"
+                    placeholder="请描述您的症状或想了解的医疗问题..."
+                    onkeypress="handleKeyPress(event)"
+                />
+                <button class="btn" onclick="submitQuery()" id="submitBtn">
+                    查询
+                </button>
+            </div>
+
+            <div class="quick-queries">
+                <button class="quick-query-btn" onclick="setQuery('我得了感冒而且腹痛，消化不良')">
+                    感冒腹痛
+                </button>
+                <button class="quick-query-btn" onclick="setQuery('胸痛应该做什么检查')">
+                    胸痛检查
+                </button>
+                <button class="quick-query-btn" onclick="setQuery('高血压不能吃什么')">
+                    高血压饮食
+                </button>
+                <button class="quick-query-btn" onclick="setQuery('发热头痛是什么病')">
+                    发热诊断
+                </button>
+                <button class="quick-query-btn" onclick="setQuery('冠心病的症状有哪些')">
+                    冠心病症状
+                </button>
+            </div>
+        </div>
+
+        <div class="results-section" id="resultsSection">
+            <!-- 结果将动态插入这里 -->
+        </div>
+    </div>
+
+    <script>
+        // API配置
+        const API_BASE_URL = 'http://180.184.67.7:5000';
+
+        // 更新时间戳
+        function updateTimestamp() {
+            const now = new Date();
+            document.getElementById('timestamp').textContent =
+                now.toLocaleString('zh-CN', {
+                    hour12: false,
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                });
+        }
+
+        // 初始化
+        window.onload = function() {
+            updateTimestamp();
+            setInterval(updateTimestamp, 1000);
+            checkSystemStatus();
+        };
+
+        // 检查系统状态
+        async function checkSystemStatus() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/health`);
+                const data = await response.json();
+
+                const indicator = document.getElementById('statusIndicator');
+                const statusText = document.getElementById('statusText');
+
+                if (data.status === 'healthy') {
+                    indicator.className = 'status-indicator status-online';
+                    statusText.textContent = '系统就绪';
+                } else {
+                    indicator.className = 'status-indicator status-offline';
+                    statusText.textContent = '系统离线';
+                }
+            } catch (error) {
+                const indicator = document.getElementById('statusIndicator');
+                const statusText = document.getElementById('statusText');
+                indicator.className = 'status-indicator status-offline';
+                statusText.textContent = '连接失败';
+            }
+        }
+
+        // 设置查询内容
+        function setQuery(query) {
+            document.getElementById('queryInput').value = query;
+            submitQuery();
+        }
+
+        // 处理回车键
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                submitQuery();
+            }
+        }
+
+        // 提交查询
+        async function submitQuery() {
+            const queryInput = document.getElementById('queryInput');
+            const query = queryInput.value.trim();
+
+            if (!query) {
+                alert('请输入查询内容');
+                return;
+            }
+
+            const submitBtn = document.getElementById('submitBtn');
+            const resultsSection = document.getElementById('resultsSection');
+
+            // 显示加载状态
+            submitBtn.disabled = true;
+            submitBtn.textContent = '查询中...';
+            resultsSection.style.display = 'block';
+            resultsSection.innerHTML = '<div class="loading"><div class="spinner"></div><p>正在处理您的查询...</p></div>';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/query`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ query: query })
+                });
+
+                const result = await response.json();
+                displayResults(result);
+
+            } catch (error) {
+                resultsSection.innerHTML = `
+                    <div class="error-message">
+                        <strong>查询失败：</strong>${error.message}
+                    </div>
+                `;
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '查询';
+            }
+        }
+
+        // 显示查询结果
+        function displayResults(result) {
+            const resultsSection = document.getElementById('resultsSection');
+            let html = '';
+
+            // 显示识别的实体
+            if (result.entities) {
+                html += '<div class="entities-box">';
+                html += '<div class="entity-label">识别到的医疗实体：</div>';
+                html += '<div class="entity-items">';
+
+                if (result.entities.diseases && result.entities.diseases.length > 0) {
+                    result.entities.diseases.forEach(disease => {
+                        html += `<span class="entity-tag disease">${disease}</span>`;
+                    });
+                }
+
+                if (result.entities.symptoms && result.entities.symptoms.length > 0) {
+                    result.entities.symptoms.forEach(symptom => {
+                        html += `<span class="entity-tag symptom">${symptom}</span>`;
+                    });
+                }
+
+                if ((!result.entities.diseases || result.entities.diseases.length === 0) &&
+                    (!result.entities.symptoms || result.entities.symptoms.length === 0)) {
+                    html += '<span style="color: #999;">未识别到医疗实体</span>';
+                }
+
+                html += '</div></div>';
+            }
+
+            // 显示主要结果
+            html += '<div class="result-box">';
+            html += '<div class="result-header">';
+            html += `<div class="result-title">查询结果</div>`;
+
+            // 状态标签
+            let badgeClass = 'badge-warning';
+            if (result.status === 'success') badgeClass = 'badge-success';
+            if (result.status === 'error') badgeClass = 'badge-error';
+            html += `<span class="result-badge ${badgeClass}">${result.status || 'unknown'}</span>`;
+            html += '</div>';
+
+            html += '<div class="result-content">';
+
+            // 显示消息
+            if (result.message) {
+                html += `<p style="margin-bottom: 15px;">${result.message}</p>`;
+            }
+
+            // 显示数据
+            if (result.data && result.data.length > 0) {
+                if (result.type === 'structured') {
+                    // 结构化数据显示
+                    result.data.forEach(item => {
+                        html += '<div class="result-item">';
+                        html += `<div class="item-main">${item.item}</div>`;
+                        if (item.disease) {
+                            html += `<div class="item-meta">相关疾病：${item.disease}</div>`;
+                        }
+                        html += '</div>';
+                    });
+                } else if (result.type === 'text') {
+                    // 长文本显示
+                    result.data.forEach(para => {
+                        html += '<div class="result-item">';
+                        html += `<div class="item-main">${para.disease || '相关内容'}</div>`;
+                        html += `<div style="margin-top: 10px;">${para.content}</div>`;
+                        html += `<div class="item-meta">相关度：${(para.score * 100).toFixed(1)}%</div>`;
+                        html += '</div>';
+                    });
+                }
+            } else if (result.suggestion) {
+                html += `<p style="color: #666;">${result.suggestion}</p>`;
+            }
+
+            html += '</div>';
+
+            // 显示Section评分
+            if (result.section_scores) {
+                html += '<div class="section-scores">';
+                for (const [section, score] of Object.entries(result.section_scores)) {
+                    html += '<div class="score-item">';
+                    html += `<div class="score-label">${section}</div>`;
+                    html += `<div class="score-value">${(score * 100).toFixed(1)}%</div>`;
+                    html += '</div>';
+                }
+                html += '</div>';
+            }
+
+            html += '</div>';
+
+            resultsSection.innerHTML = html;
+        }
+    </script>
+</body>
+</html>
